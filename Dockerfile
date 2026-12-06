@@ -9,7 +9,7 @@ uv pip install \
         pykmip
 EOF
 
-FROM ghcr.io/vexxhost/python-base:2025.2@sha256:5c8bec7c08ee9d0ce40b2a97d9f3b66c86b5915ca5494b0ff4eb6d32a665254e
+FROM ghcr.io/vexxhost/python-base:2025.2@sha256:698e7665014b212bcd9562d079221eebf68cdd49342a182700ca1cb46bdc7a18
 RUN \
     groupadd -g 42424 barbican && \
     useradd -u 42424 -g 42424 -M -d /var/lib/barbican -s /usr/sbin/nologin -c "Barbican User" barbican && \
