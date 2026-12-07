@@ -1,0 +1,57 @@
+From c370f7991a357e91e97d18f3fbe24e1ba55a5eef Mon Sep 17 00:00:00 2001
+From: Mauricio Harley <mharley@redhat.com>
+Date: Mon, 11 May 2026 09:55:43 +0000
+Subject: [PATCH] Fix ACL policy enforcement missing read_project_access
+
+SecretACLsController and ContainerACLsController override
+get_acl_tuple() from ACLMixin, but the overrides return only
+project_id and creator_id. The inherited ACLMixin.get_acl_tuple()
+also populates read_project_access and per-operation ACL flags
+via get_acl_dict_for_user(). Without these fields, the
+secret_is_not_private policy rule always evaluates to False,
+causing 403 Forbidden for any project member who is not the
+secret owner when enforce_new_defaults is enabled.
+
+Remove the two overrides so that both controllers inherit the
+correct ACLMixin.get_acl_tuple(), which supplies the full
+target data required by oslo.policy.
+
+Closes-Bug: #2069378
+
+Change-Id: Ie1eed7460e3a99a678b0765bcdc0f2271337833f
+Signed-off-by: Mauricio Harley <mharley@redhat.com>
+---
+ barbican/api/controllers/acls.py | 10 ----------
+ 1 file changed, 10 deletions(-)
+
+diff --git a/barbican/api/controllers/acls.py b/barbican/api/controllers/acls.py
+index e5433c49..aa8a57fe 100644
+--- a/barbican/api/controllers/acls.py
++++ b/barbican/api/controllers/acls.py
+@@ -52,11 +52,6 @@ class SecretACLsController(controllers.ACLMixin):
+         self.acl_repo = repo.get_secret_acl_repository()
+         self.validator = validators.ACLValidator()
+ 
+-    def get_acl_tuple(self, req, **kwargs):
+-        d = {'project_id': self.secret_project_id,
+-             'creator_id': self.secret.creator_id}
+-        return 'secret', d
+-
+     @pecan.expose(generic=True)
+     def index(self, **kwargs):
+         pecan.abort(405)  # HTTP 405 Method Not Allowed as default
+@@ -218,11 +213,6 @@ class ContainerACLsController(controllers.ACLMixin):
+         self.validator = validators.ACLValidator()
+         self.container_project_id = container.project.external_id
+ 
+-    def get_acl_tuple(self, req, **kwargs):
+-        d = {'project_id': self.container_project_id,
+-             'creator_id': self.container.creator_id}
+-        return 'container', d
+-
+     @pecan.expose(generic=True)
+     def index(self, **kwargs):
+         pecan.abort(405)  # HTTP 405 Method Not Allowed as default
+-- 
+2.43.0
+
