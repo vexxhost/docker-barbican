@@ -20,7 +20,7 @@ jobs:
       - uses: vexxhost/docker-atmosphere/.github/actions/checkout@476594ce80570ebdcfc741e272d94543ff8422fa # main
         with:
           repository: openstack/barbican
-          ref: 69be98e86a696f9e0f69422b8c9406fc06e5ce87 # stable/2025.2
+          ref: 05a7ef52d9799de58d2f05263e9785f76fed0bc4 # stable/2025.2
 
       - uses: vexxhost/docker-atmosphere/.github/actions/build-image@476594ce80570ebdcfc741e272d94543ff8422fa # main
         with:
